@@ -1,0 +1,1 @@
+[mojo-kernels](https://github.com/thyn-ai/mojo-kernels) — clean-room [Mojo](https://www.modular.com/mojo) kernels, differential-tested on both backends, pure-language fallback everywhere. Apache-2.0, © 2026 [Algenta](https://github.com/thyn-ai). Reference packages are test/benchmark oracles, never runtime dependencies.
