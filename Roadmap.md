@@ -23,7 +23,7 @@ Several landed kernels serve research software with citeable upstreams — **ccl
 
 A kernel may claim victory only after measuring against the **fastest credible incumbent**, not just the pure-language reference — and the result gets published either way. Precedents on main:
 
-- **bm25-mojo vs bm25s (numba):** bm25s matches or beats us warm in most cells (0.45–1.02×). Published in full, with where we do win (cold start, index build, dependencies, bit-faithful semantics).
+- **bm25-mojo vs bm25s (numba):** v2 **wins every cell** warm (1.10×–1.95×) plus 10–1000× cold — full autopsy in `benchmarks/AUTOPSY-bm25s.md`.
 - **cclib-mojo vs pyquante2:** the honest 72× against cclib's fastest shipping backend, next to the 7,033× against the Python-2-era path. The small number is the headline we lead with.
 - **jmespath-mojo:** loses its own benchmark (0.01–1.1×). Shipped anyway — for exact parity and the fallback — with the serialization autopsy in the README.
 
