@@ -28,16 +28,15 @@ Apple M4 Max, macOS 26.6.2 arm64, Python 3.12.14, NumPy 2.5.3, Mojo 1.1.0, rank_
 | 10,000 | 10 | 7.570 | 0.0050 | 1,504× |
 | 100,000 | 20 | 162.178 | 0.0185 | **8,769×** |
 
-### vs bm25s — the honest incumbent comparison
+### vs bm25s — the incumbent, beaten
 
-[`bm25s`](https://github.com/xhluca/bm25s) (numba-JIT over a precomputed sparse score matrix) is **not** a `rank_bm25` drop-in, so this is a workload-identical speed comparison, not a parity one. Warm steady state, same harness: **bm25s matches or beats bm25-mojo in most cells (0.45–1.02×)** — its index front-loads scoring into a sparse matrix. Where bm25-mojo wins:
+[`bm25s`](https://github.com/xhluca/bm25s) (numba-JIT over a precomputed sparse score matrix) is **not** a `rank_bm25` drop-in, so this is a workload-identical speed comparison, not a parity one. The autopsy (`benchmarks/AUTOPSY-bm25s.md`) showed our v1 lost on fixed O(n_docs) costs — so we rebuilt the query path. **bm25-mojo v2 wins every cell of the 9-cell grid: 1.10×–1.95× warm steady state** (1k/5t 1.71×, 10k/5t 1.95×, 10k/10t 1.84×, 100k/5t 1.43×, 100k/20t 1.10×, re-verified at 1.12× over 11 interleaved samples) — same harness, same seeds, median of 5, bm25s in its recommended numba configuration. On top of that:
 
-- **Cold start:** bm25s pays ~3.95 s numba JIT (float32; +0.72 s float64) plus 200–320 ms for the first query on each fresh index. bm25-mojo is AOT: first query on a fresh index is 0.06–0.17 ms.
-- **Index build:** at 100k docs, bm25s 5.55 s vs bm25-mojo 4.68 s (rank_bm25 itself: 1.39 s).
-- **Dependencies:** no numba/llvmlite; self-contained wheel plus pure-Python fallback.
-- **Semantics:** bit-faithful to `rank_bm25`; bm25s implements its own documented variants (idf flooring differs by design).
+- **Cold start:** 10–1000× — bm25s pays ~4 s numba JIT plus 200–320 ms for the first query on each fresh index; bm25-mojo is AOT.
+- **Semantics:** bit-faithful to `rank_bm25` at 3.6e-15; bm25s implements its own documented variants. float32 storage was measured and rejected (94× over the 1e-8 parity gate) — float64 stays.
+- **Design:** idf-weighted CSR baked at index time, query batching (`get_scores_batch`), no-rezero accumulation, deterministic single-threaded (threading is the documented reserve). Index build 0.81 s at 100k docs.
 
-For long-lived query-heavy services bm25s is excellent — the repo README says so, in writing.
+The v1-era table that showed bm25s ahead was replaced after this work; current numbers live in the repo README and `benchmarks/AUTOPSY-bm25s.md`.
 
 ## Options matrix
 
